@@ -15,7 +15,11 @@ Install dependencies with `npm ci`, then choose the suite you need:
 
 - **Local unit tests:** `npm test` (or `npm t`) runs without AWS credentials or deployed resources.
 - **AWS integration tests:** `npm run test:int` requires AWS credentials and an existing DynamoDB table. It tests DynamoDB access and S3 URL signing without calling the deployed API.
-- **AWS end-to-end tests:** `npm run test:e2e` requires AWS credentials and a deployed stack. The test setup reads the API URL from CloudFormation and the tests call the deployed API.
+- **AWS end-to-end tests:** `npm run test:e2e` requires AWS credentials and a deployed stack. The test runner needs:
+  - `cloudformation:DescribeStacks` on the stack to discover the API endpoint.
+  - `execute-api:Invoke` on the deployed API routes to make IAM-signed requests.
+  - `dynamodb:PutItem` and `dynamodb:DeleteItem` on the configured table to create and clean up test records.
+  - `s3:DeleteObject` on test objects in the configured bucket to clean up uploads. The uploads themselves use pre-signed POSTs.
 
 ## Deployed environment
 
@@ -45,7 +49,7 @@ back are separately time-limited and are used unsigned.
 
 ### To download a file
 
-1.  User requests file information from API Gateway
+1.  User requests the file metadata from API Gateway
 2.  User receives the file metadata which includes a pre-signed download link (good for 7 days)
 3.  User downloads file directly from S3
 
