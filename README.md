@@ -49,7 +49,7 @@ back are separately time-limited and are used unsigned.
 
 ### To download a file
 
-1.  User requests the file metadata from API Gateway
+1.  User requests file information from API Gateway
 2.  User receives the file metadata which includes a pre-signed download link (good for 7 days)
 3.  User downloads file directly from S3
 
