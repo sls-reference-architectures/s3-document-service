@@ -1,4 +1,4 @@
-# S3-document-service
+# S3 Document Service
 
 A model pre-signed upload/download document service with events and metadata.
 
