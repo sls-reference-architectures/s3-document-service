@@ -1,6 +1,6 @@
 # S3-document-service
 
-A model pre-signed upload/download document service with events and metadata
+A model pre-signed upload/download document service with events and metadata.
 
 ## Installation/Deployment
 
