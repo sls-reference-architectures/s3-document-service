@@ -13,7 +13,15 @@ npx sls deploy # Needs AWS credentials somewhere
 
 Install dependencies with `npm ci`, then choose the suite you need:
 
-- **Local unit tests:** `npm test` (or `npm t`) runs without AWS credentials or deployed resources.
+- **Local unit tests:** Run the following commands from the repository root. No AWS credentials or deployed resources are required.
+
+  ```bash
+  npm ci
+  npm test
+  ```
+
+  `npm t` is an alias for `npm test`.
+
 - **AWS integration tests:** `npm run test:int` requires AWS credentials and an existing DynamoDB table. It tests DynamoDB access and S3 URL signing without calling the deployed API.
 - **AWS end-to-end tests:** `npm run test:e2e` requires AWS credentials and a deployed stack. The test runner needs:
   - `cloudformation:DescribeStacks` on the stack to discover the API endpoint.
