@@ -6,7 +6,7 @@ import { ulid } from 'ulid';
 import getS3Client from './s3Client';
 
 export const TenMinutesInSeconds = 600;
-const SevenDaysInSeconds = 604799; // 7 Days in Seconds
+const OneHourInSeconds = 3600;
 
 const createPreSignedPost = async ({ companyId, fileName, id = ulid(), sourceType }) => {
   const objectKey = createObjectKey({ companyId, id });
@@ -77,7 +77,7 @@ const getSignedDownloadUrl = async ({ key, fileName }) => {
   };
   const s3Client = getS3Client();
   const signedUrl = await getSignedUrl(s3Client, new GetObjectCommand(getObjectCommandInput), {
-    expiresIn: SevenDaysInSeconds,
+    expiresIn: OneHourInSeconds,
   });
 
   return signedUrl;

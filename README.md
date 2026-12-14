@@ -57,9 +57,9 @@ back are separately time-limited and are used unsigned.
 
 ### To download a file
 
-1.  User requests file information from API Gateway
-2.  User receives the file metadata which includes a pre-signed download link (good for 7 days)
-3.  User downloads file directly from S3
+1.  User requests file information from API Gateway at `GET /document-metadata/{id}`
+2.  User receives file metadata with a fresh pre-signed download link. The link is signed for one hour but can expire sooner if the signing credentials expire.
+3.  User downloads the file directly from S3. Call the endpoint again for a fresh link rather than reusing an old one.
 
 ## Database
 
