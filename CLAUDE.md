@@ -19,12 +19,12 @@ Integration tests require live AWS credentials and hit real DynamoDB/S3. E2e tes
 
 Four Lambda handlers sit behind HTTP API Gateway (and one behind EventBridge):
 
-| Handler                   | Trigger                         | What it does                                                                 |
-| ------------------------- | ------------------------------- | ---------------------------------------------------------------------------- |
-| `createPreSignedPost`     | `POST /pre-signed-post`         | Generates a pre-signed S3 POST URL for direct client upload                  |
-| `saveDocumentMetadata`    | EventBridge (S3 Object Created) | Reads S3 object HEAD metadata and writes a record to DynamoDB                |
-| `getDocumentMetadataById` | `GET /document-metadata/{id}`   | Fetches one record from DynamoDB and appends a 7-day pre-signed download URL |
-| `listDocumentMetadata`    | `GET /document-metadata`        | Queries DynamoDB by company                                                  |
+| Handler                   | Trigger                         | What it does                                                               |
+| ------------------------- | ------------------------------- | -------------------------------------------------------------------------- |
+| `createPreSignedPost`     | `POST /pre-signed-post`         | Generates a pre-signed S3 POST URL for direct client upload                |
+| `saveDocumentMetadata`    | EventBridge (S3 Object Created) | Reads S3 object HEAD metadata and writes a record to DynamoDB              |
+| `getDocumentMetadataById` | `GET /document-metadata/{id}`   | Fetches one DynamoDB record and appends a download URL signed for one hour |
+| `listDocumentMetadata`    | `GET /document-metadata`        | Queries DynamoDB by company                                                |
 
 **Upload flow:** client calls `createPreSignedPost` → uploads directly to S3 → S3 fires an EventBridge "Object Created" event → `saveDocumentMetadata` Lambda runs and writes metadata to DynamoDB. The handler reads S3 object HEAD to pull metadata (companyId, fileName, fileId) that was embedded in the upload as `X-Amz-Meta-*` headers.
 
