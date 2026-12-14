@@ -6,7 +6,7 @@ A model pre-signed upload/download document service with events and metadata.
 
 ```bash
 npm ci
-npx sls deploy # Needs AWS credentials somewhere
+npx sls deploy # Needs AWS credentials configured
 ```
 
 ## Testing
