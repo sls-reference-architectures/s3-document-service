@@ -3,10 +3,10 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { createPresignedPost as AWSCreatePresignedPost } from '@aws-sdk/s3-presigned-post';
 import { ulid } from 'ulid';
 
+import { MaxDownloadLinkExpirationSeconds } from './downloadLinkExpiration';
 import getS3Client from './s3Client';
 
 export const TenMinutesInSeconds = 600;
-const SevenDaysInSeconds = 604799; // 7 Days in Seconds
 
 const createPreSignedPost = async ({ companyId, fileName, id = ulid(), sourceType }) => {
   const objectKey = createObjectKey({ companyId, id });
@@ -69,7 +69,11 @@ const getHeadObject = async (key) => {
   }
 };
 
-const getSignedDownloadUrl = async ({ key, fileName }) => {
+const getSignedDownloadUrl = async ({
+  key,
+  fileName,
+  expiresIn = MaxDownloadLinkExpirationSeconds,
+}) => {
   const getObjectCommandInput = {
     Bucket: process.env.BUCKET_NAME,
     Key: key,
@@ -77,7 +81,7 @@ const getSignedDownloadUrl = async ({ key, fileName }) => {
   };
   const s3Client = getS3Client();
   const signedUrl = await getSignedUrl(s3Client, new GetObjectCommand(getObjectCommandInput), {
-    expiresIn: SevenDaysInSeconds,
+    expiresIn,
   });
 
   return signedUrl;

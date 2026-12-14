@@ -57,9 +57,12 @@ back are separately time-limited and are used unsigned.
 
 ### To download a file
 
-1.  User requests file information from API Gateway
-2.  User receives the file metadata which includes a pre-signed download link (good for 7 days)
-3.  User downloads file directly from S3
+1.  Call `GET /document-metadata/{id}` to get the file metadata and a pre-signed download link.
+2.  Download the file directly from S3 using the link.
+
+The link is valid for up to one hour (3600 seconds) by default. To request a shorter lifetime, pass the optional `expiresIn` query parameter (for example, `?expiresIn=60`). It must be a whole number from 1 to 3600 seconds, inclusive; other values return HTTP 400.
+
+The link can expire sooner if the temporary Lambda credentials used to sign it expire. Call the endpoint again to get a fresh link.
 
 ## Database
 
