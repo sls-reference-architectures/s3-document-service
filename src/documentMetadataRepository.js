@@ -32,17 +32,26 @@ class DocumentMetadataRepository {
     await this.documentClient.send(new DeleteCommand(params));
   }
 
-  async getByCompany(companyId) {
+  async getByCompany({ companyId, limit, exclusiveStartKey }) {
     const params = {
       TableName: TABLE_NAME,
       KeyConditionExpression: 'companyId = :companyId',
       ExpressionAttributeValues: {
         ':companyId': companyId,
       },
+      ...(limit !== undefined && { Limit: limit + 1 }),
+      ...(exclusiveStartKey !== undefined && { ExclusiveStartKey: exclusiveStartKey }),
     };
     const { Items, LastEvaluatedKey } = await this.documentClient.send(new QueryCommand(params));
 
-    return { items: Items, nextToken: LastEvaluatedKey };
+    // The lookahead item belongs to the next page, so resume after the last returned item.
+    if (limit !== undefined && Items.length > limit) {
+      const items = Items.slice(0, limit);
+      const last = items.at(-1);
+      return { items, lastEvaluatedKey: { companyId: last.companyId, id: last.id } };
+    }
+
+    return { items: Items, ...(LastEvaluatedKey && { lastEvaluatedKey: LastEvaluatedKey }) };
   }
 
   async getById({ companyId, id }) {
