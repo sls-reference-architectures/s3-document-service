@@ -2,6 +2,7 @@ import { DeleteCommand, GetCommand, PutCommand, QueryCommand } from '@aws-sdk/li
 import { NotFound } from 'http-errors';
 
 import getDynamoDbClient from './documentClient';
+import { decodePageToken, encodePageToken } from './pageToken';
 
 const {
   env: { TABLE_NAME },
@@ -32,7 +33,7 @@ class DocumentMetadataRepository {
     await this.documentClient.send(new DeleteCommand(params));
   }
 
-  async getByCompany(companyId) {
+  async getByCompany({ companyId, limit, nextToken }) {
     const params = {
       TableName: TABLE_NAME,
       KeyConditionExpression: 'companyId = :companyId',
@@ -40,9 +41,21 @@ class DocumentMetadataRepository {
         ':companyId': companyId,
       },
     };
+    if (nextToken !== undefined) {
+      params.ExclusiveStartKey = decodePageToken({ token: nextToken, companyId });
+    }
+    if (limit !== undefined) {
+      params.Limit = limit + 1;
+    }
     const { Items, LastEvaluatedKey } = await this.documentClient.send(new QueryCommand(params));
 
-    return { items: Items, nextToken: LastEvaluatedKey };
+    // Resume at the last returned item so the lookahead item is not skipped.
+    if (limit !== undefined && Items?.length > limit) {
+      return { items: Items.slice(0, limit), nextToken: encodePageToken(Items[limit - 1]) };
+    }
+    return LastEvaluatedKey
+      ? { items: Items, nextToken: encodePageToken(LastEvaluatedKey) }
+      : { items: Items };
   }
 
   async getById({ companyId, id }) {
