@@ -2,6 +2,11 @@
 
 A model pre-signed upload/download document service with events and metadata.
 
+## Requirements
+
+- **Node.js 24.x** is used by GitHub CI and the AWS Lambda runtime.
+- **AWS credentials** are required to deploy and to run integration and end-to-end tests.
+
 ## Installation/Deployment
 
 ```bash
