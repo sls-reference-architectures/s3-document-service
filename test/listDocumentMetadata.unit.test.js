@@ -18,6 +18,30 @@ beforeEach(() => {
   client.send.mockReset();
 });
 
+afterEach(() => {
+  jest.restoreAllMocks();
+});
+
+it('omits every file name from response logs without changing the returned documents', async () => {
+  const log = jest.spyOn(console, 'log').mockImplementation(() => {});
+  const loggedItems = [
+    { ...key, objectKey: `${companyId}/${key.id}` },
+    { companyId, id: 'other-document', objectKey: `${companyId}/other-document` },
+  ];
+  const listedItems = [
+    { ...loggedItems[0], fileName: 'document.pdf' },
+    { ...loggedItems[1], fileName: 'other-document.pdf' },
+  ];
+  client.send.mockResolvedValueOnce({ Items: listedItems });
+
+  await expect(handler({ headers })).resolves.toStrictEqual({ items: listedItems });
+
+  const responseLogs = log.mock.calls
+    .map(([message]) => JSON.parse(message).response)
+    .filter(Boolean);
+  expect(responseLogs).toStrictEqual([{ items: loggedItems }]);
+});
+
 it('encodes the default query continuation key without changing the items', async () => {
   client.send.mockResolvedValueOnce({ Items: items, LastEvaluatedKey: key });
 
