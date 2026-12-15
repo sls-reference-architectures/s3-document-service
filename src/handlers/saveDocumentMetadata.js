@@ -13,11 +13,13 @@ const saveDocumentMetadataHandler = async (event) => {
     },
   } = event;
   const { Metadata } = await getHeadObject(key);
+  const { sourcetype: sourceType } = Metadata;
   const documentMetadata = {
     companyId: Metadata.companyid,
     fileName: Metadata.filename,
     id: Metadata.fileid,
     objectKey: key,
+    ...(sourceType !== undefined && { sourceType }),
   };
   await repo.create(documentMetadata);
 };
