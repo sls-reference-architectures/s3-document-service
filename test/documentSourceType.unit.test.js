@@ -28,6 +28,9 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
+const responseLogs = () =>
+  console.log.mock.calls.map(([message]) => JSON.parse(message).response).filter(Boolean);
+
 it.each([
   { name: 'a source type', s3Metadata: { sourcetype: sourceType }, attributes: { sourceType } },
   { name: 'an empty source type', s3Metadata: { sourcetype: '' }, attributes: { sourceType: '' } },
@@ -59,14 +62,29 @@ it.each([
       link,
     },
   );
+  expect(responseLogs()).toStrictEqual([{ ...document, link }]);
 });
 
-it('preserves stored source types and does not add them to legacy list items', async () => {
+it('returns stored source types without logging them or adding them to legacy items', async () => {
   const withSourceType = { ...document, sourceType };
+  const withEmptySourceType = {
+    ...document,
+    id: 'empty',
+    objectKey: `${companyId}/empty`,
+    sourceType: '',
+  };
   const legacyDocument = { ...document, id: 'legacy', objectKey: `${companyId}/legacy` };
-  client.send.mockResolvedValueOnce({ Items: [{ ...withSourceType }, { ...legacyDocument }] });
+  const items = [withSourceType, withEmptySourceType, legacyDocument];
+  client.send.mockResolvedValueOnce({ Items: items.map((item) => ({ ...item })) });
 
-  await expect(listDocumentMetadata({ headers })).resolves.toStrictEqual({
-    items: [withSourceType, legacyDocument],
-  });
+  await expect(listDocumentMetadata({ headers })).resolves.toStrictEqual({ items });
+  expect(responseLogs()).toStrictEqual([
+    {
+      items: items.map(({ id: documentId, objectKey: key }) => ({
+        companyId,
+        id: documentId,
+        objectKey: key,
+      })),
+    },
+  ]);
 });
