@@ -7,7 +7,7 @@ export const handler = async (event) => {
   const {
     headers: { 'x-company-id': companyId },
   } = event;
-  const { items, nextToken } = await repo.getByCompany(companyId);
+  const { items, lastEvaluatedKey } = await repo.getByCompany({ companyId });
 
-  return { items, nextToken };
+  return { items, nextToken: lastEvaluatedKey };
 };
