@@ -24,5 +24,5 @@ const getDocumentMetadataByIdHandler = async (event) => {
 
 export const handler = middy(getDocumentMetadataByIdHandler)
   .use(eventNormalizer())
-  .use(ioLogger())
+  .use(ioLogger({ omitPaths: ['response.sourceType'] }))
   .use(httpErrorHandler());

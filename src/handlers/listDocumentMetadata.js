@@ -37,5 +37,14 @@ const listDocumentMetadataHandler = async (event) => {
 
 export const handler = middy(listDocumentMetadataHandler)
   .use(eventNormalizer())
-  .use(ioLogger({ omitPaths: ['event.headers', 'event.cookies', 'response.items.[].fileName'] }))
+  .use(
+    ioLogger({
+      omitPaths: [
+        'event.headers',
+        'event.cookies',
+        'response.items.[].fileName',
+        'response.items.[].sourceType',
+      ],
+    }),
+  )
   .use(httpErrorHandler());
