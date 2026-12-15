@@ -6,6 +6,12 @@ const id = 'document';
 const encodeJson = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
 
 describe('page tokens', () => {
+  it('rejects an empty document ID for the matching company', () => {
+    expect(() => decodePageToken({ token: encodeJson({ companyId, id: '' }), companyId })).toThrow(
+      BadRequest,
+    );
+  });
+
   it('round trips a key as base64url JSON', () => {
     const key = { companyId, id: 'document/☃' };
     const token = encodePageToken(key);

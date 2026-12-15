@@ -33,6 +33,10 @@ class DocumentMetadataRepository {
   }
 
   async getByCompany({ companyId, limit, exclusiveStartKey }) {
+    if (limit !== undefined && (!Number.isSafeInteger(limit) || limit < 1)) {
+      throw new RangeError('Page size must be a positive integer');
+    }
+
     const params = {
       TableName: TABLE_NAME,
       KeyConditionExpression: 'companyId = :companyId',

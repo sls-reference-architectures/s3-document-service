@@ -21,6 +21,7 @@ export const decodePageToken = ({ token, companyId }) => {
   if (
     typeof key?.companyId !== 'string' ||
     typeof key.id !== 'string' ||
+    key.id.length === 0 ||
     key.companyId !== companyId
   ) {
     throw new BadRequest('Invalid page token');

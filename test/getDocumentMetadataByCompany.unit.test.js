@@ -6,6 +6,18 @@ jest.mock('../src/documentClient');
 const companyId = 'company';
 const items = ['001', '002', '003'].map((id) => ({ companyId, id, fileName: 'document.pdf' }));
 
+it.each([0, -1, 1.5, '2', Number.POSITIVE_INFINITY])(
+  'rejects an invalid page size (%p) without querying DynamoDB',
+  async (limit) => {
+    const send = jest.fn().mockResolvedValue({ Items: items.slice(0, 1) });
+    getDynamoDbClient.mockReturnValue({ send });
+    const repo = new DocumentMetadataRepository();
+
+    await expect(repo.getByCompany({ companyId, limit })).rejects.toThrow(RangeError);
+    expect(send).not.toHaveBeenCalled();
+  },
+);
+
 it('queries for a lookahead item and returns the last visible key instead of the DynamoDB key', async () => {
   const exclusiveStartKey = { companyId, id: '000' };
   const send = jest
