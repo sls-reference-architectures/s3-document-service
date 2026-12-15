@@ -24,7 +24,7 @@ Four Lambda handlers sit behind HTTP API Gateway (and one behind EventBridge):
 | `createPreSignedPost`     | `POST /pre-signed-post`         | Generates a pre-signed S3 POST URL for direct client upload                  |
 | `saveDocumentMetadata`    | EventBridge (S3 Object Created) | Reads S3 object HEAD metadata and writes a record to DynamoDB                |
 | `getDocumentMetadataById` | `GET /document-metadata/{id}`   | Fetches a record and adds a pre-signed download URL valid for up to one hour |
-| `listDocumentMetadata`    | `GET /document-metadata`        | Queries DynamoDB by company                                                  |
+| `listDocumentMetadata`    | `GET /document-metadata`        | Queries DynamoDB by company with optional `limit` and `nextToken` paging     |
 
 **Upload flow:** client calls `createPreSignedPost` → uploads directly to S3 → S3 fires an EventBridge "Object Created" event → `saveDocumentMetadata` Lambda runs and writes metadata to DynamoDB. The handler reads S3 object HEAD to pull metadata (companyId, fileName, fileId) that was embedded in the upload as `X-Amz-Meta-*` headers.
 

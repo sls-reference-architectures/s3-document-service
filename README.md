@@ -68,7 +68,14 @@ DynamoDB
 ### Access Patterns
 
 1. Get Document by `id`
-2. Get All Documents by Company (tenant)
+2. List Documents by Company (tenant) with `GET /document-metadata` and the `x-company-id` header.
+
+   Optional query parameters:
+
+   - `limit`: Maximum number of documents to return per page, from `1` to `100` (decimal digits only). Without it, the query uses DynamoDB's default page boundary.
+   - `nextToken`: The opaque string returned by a previous page. Send it unchanged with the same `x-company-id` to continue. The response contains `items` and omits `nextToken` on the last page.
+
+   Empty query values are treated as omitted. Invalid limits and malformed or wrong-company tokens return HTTP `400`.
 
 ### Keys
 
