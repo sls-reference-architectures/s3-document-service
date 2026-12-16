@@ -30,6 +30,23 @@ const convertPreSignedPostFieldsToArray = (preSignedPostFields) => {
   return headers;
 };
 
+const { before: parseJsonBody } = jsonBodyParser();
+
+const parseUploadBody = (request) => {
+  try {
+    parseJsonBody(request);
+  } catch (error) {
+    if (error?.statusCode !== 415 && error?.statusCode !== 422) throw error;
+
+    // Parser causes may contain the request body; return only the parser's safe message.
+    return {
+      statusCode: error.statusCode,
+      headers: { 'Content-Type': 'text/plain' },
+      body: error.message,
+    };
+  }
+};
+
 export const handler = middy(createPreSignedPostHandler)
   .use(eventNormalizer())
-  .use(jsonBodyParser());
+  .before(parseUploadBody);
