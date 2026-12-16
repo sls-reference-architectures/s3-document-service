@@ -72,3 +72,17 @@ it('signs a valid JSON upload and returns the existing 201 response', async () =
   expect(createPreSignedPost).toHaveBeenCalledTimes(1);
   expect(createPreSignedPost).toHaveBeenCalledWith({ companyId: 'company', ...payload, id });
 });
+
+it('propagates an unexpected signing failure to the invocation caller', async () => {
+  const error = new Error('Unexpected signer failure');
+  createPreSignedPost.mockRejectedValueOnce(error);
+
+  await expect(
+    handler(
+      uploadRequest({
+        contentType: 'application/json',
+        body: JSON.stringify({ fileName: 'example.pdf', sourceType: 'example' }),
+      }),
+    ),
+  ).rejects.toBe(error);
+});

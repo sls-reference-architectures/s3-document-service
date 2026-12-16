@@ -1,5 +1,4 @@
 import middy from '@middy/core';
-import httpErrorHandler from '@middy/http-error-handler';
 import eventNormalizer from '@middy/http-event-normalizer';
 import jsonBodyParser from '@middy/http-json-body-parser';
 import { ulid } from 'ulid';
@@ -31,8 +30,23 @@ const convertPreSignedPostFieldsToArray = (preSignedPostFields) => {
   return headers;
 };
 
+const { before: parseJsonBody } = jsonBodyParser();
+
+const parseUploadBody = (request) => {
+  try {
+    parseJsonBody(request);
+  } catch (error) {
+    if (error?.statusCode !== 415 && error?.statusCode !== 422) throw error;
+
+    // Parser causes may contain the request body; return only the parser's safe message.
+    return {
+      statusCode: error.statusCode,
+      headers: { 'Content-Type': 'text/plain' },
+      body: error.message,
+    };
+  }
+};
+
 export const handler = middy(createPreSignedPostHandler)
   .use(eventNormalizer())
-  .use(jsonBodyParser())
-  // Parser errors can include the raw request body in their cause.
-  .use(httpErrorHandler({ logger: false }));
+  .before(parseUploadBody);
