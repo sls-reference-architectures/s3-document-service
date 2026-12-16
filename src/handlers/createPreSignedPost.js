@@ -1,4 +1,5 @@
 import middy from '@middy/core';
+import httpErrorHandler from '@middy/http-error-handler';
 import eventNormalizer from '@middy/http-event-normalizer';
 import jsonBodyParser from '@middy/http-json-body-parser';
 import { ulid } from 'ulid';
@@ -32,4 +33,6 @@ const convertPreSignedPostFieldsToArray = (preSignedPostFields) => {
 
 export const handler = middy(createPreSignedPostHandler)
   .use(eventNormalizer())
-  .use(jsonBodyParser());
+  .use(jsonBodyParser())
+  // Parser errors can include the raw request body in their cause.
+  .use(httpErrorHandler({ logger: false }));
